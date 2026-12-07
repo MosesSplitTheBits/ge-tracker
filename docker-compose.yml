@@ -6,4 +6,8 @@ services:
       POSTGRES_PASSWORD: justpasszyx
       POSTGRES_DB: getracker
     ports:
-      - "5432:5432"       # Postgres's default port, same on both sides
+      - "5432:5432"       # Postgres's default port, same on both sides# declare the named volume (top level, not under db)
+    volumes:
+      - pgdata:/var/lib/postgresql
+volumes:
+  pgdata:
