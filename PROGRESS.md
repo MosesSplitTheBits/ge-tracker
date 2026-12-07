@@ -20,12 +20,21 @@ Optional polish:
 - [ ] `.dockerignore`
 - [ ] `README.md`
 
-## Stage 2: PostgreSQL + price fetch (NEXT)
+## Stage 2: PostgreSQL + price fetch (IN PROGRESS)
 
-- [ ] Postgres via `docker-compose.yml` (app + db services) ← start here
-- [ ] Spring Data JPA, DB config in `application.yml`, price entity
+- [x] `docker-compose.yml` with a `db` service (`postgres:18`, named volume `pgdata`)
+- [x] `app` service in compose (`build: .`, port 8080, `depends_on: db`, `SPRING_DATASOURCE_URL` pointing at host `db`)
+- [x] Spring Data JPA + PostgreSQL driver, datasource configured in `application.yml`
+- [x] App connects to Postgres inside compose
+- [ ] Price entity (`@Entity`) + repository ← next
 - [ ] `@Scheduled` job fetching the OSRS Wiki prices API
 - [ ] Endpoints: price history, biggest movers, flip margins
+
+Run everything:
+
+```sh
+docker compose up --build
+```
 
 ## Stage 3: GitHub Actions (TODO)
 
