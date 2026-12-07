@@ -1,3 +1,8 @@
 spring:
   application:
     name: ge-tracker
+  datasource:
+    url: jdbc:postgresql://localhost:5432/getracker
+    username: moses
+    password: justpasszyx
+
