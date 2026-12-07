@@ -1,0 +1,9 @@
+services:
+  db:
+    image: postgres:18          # official Postgres image, pin a major version like 17
+    environment:
+      POSTGRES_USER: moses
+      POSTGRES_PASSWORD: justpasszyx
+      POSTGRES_DB: getracker
+    ports:
+      - "5432:5432"       # Postgres's default port, same on both sides
