@@ -9,5 +9,11 @@ services:
       - "5432:5432"       # Postgres's default port, same on both sides# declare the named volume (top level, not under db)
     volumes:
       - pgdata:/var/lib/postgresql
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
 volumes:
   pgdata:
