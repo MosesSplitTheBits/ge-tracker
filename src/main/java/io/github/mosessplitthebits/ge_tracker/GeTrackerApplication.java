@@ -10,16 +10,15 @@ import java.time.Instant;
 @SpringBootApplication
 public class GeTrackerApplication {
 
-	@Bean
-    CommandLineRunner seed(PriceRepository repo) {
-		return args -> {
-			repo.save(new Price(4151, 1_500_000L, 1_450_000L, Instant.now()));
-			System.out.println("Rows in prices: " + repo.count());
-		};
-	}
+    @Bean
+    CommandLineRunner seed(PriceFetcher fetcher) {
+        return args -> {
+            fetcher.fetchAndSave();
+        };
+    }
 
-	public static void main(String[] args) {
-		SpringApplication.run(GeTrackerApplication.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(GeTrackerApplication.class, args);
+    }
 
 }
