@@ -1,5 +1,6 @@
 package io.github.mosessplitthebits.ge_tracker;
 
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
@@ -18,6 +19,7 @@ public class PriceFetcher {
         this.repo = repo;
     }
 
+    @Scheduled(fixedRate = 300_000)   // every 5 minutes, in milliseconds
     public void fetchAndSave() {
         WikiLatestResponse latest = wiki.fetchLatest();
         Instant now = Instant.now();
