@@ -5,4 +5,9 @@ spring:
     url: jdbc:postgresql://localhost:5432/getracker
     username: moses
     password: justpasszyx
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    open-in-view: false
 
