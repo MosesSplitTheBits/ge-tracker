@@ -3,7 +3,9 @@ package io.github.mosessplitthebits.ge_tracker;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import java.time.Instant;
 import java.util.List;
 
 public interface PriceRepository extends JpaRepository<Price, Long> {
@@ -17,4 +19,12 @@ public interface PriceRepository extends JpaRepository<Price, Long> {
     ORDER BY (p.high - p.low) DESC
     """)
     List<Price> findTopMargins(Limit limit);
+
+    @Query("SELECT MAX(p.fetchedAt) FROM Price p")
+    Instant findLatestFetchTime();
+
+    @Query("SELECT MAX(p.fetchedAt) FROM Price p WHERE p.fetchedAt <= :cutoff")
+    Instant findLatestFetchTimeBefore(@Param("cutoff") Instant cutoff);
+
+    List<Price> findByFetchedAt(Instant fetchedAt);
 }
