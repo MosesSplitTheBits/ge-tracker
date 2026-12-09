@@ -7,6 +7,15 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: moses
+          POSTGRES_PASSWORD: justpasszyx
+          POSTGRES_DB: getracker
+        ports:
+          - 5432:5432
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -15,3 +24,6 @@ jobs:
           java-version: 21
           cache: maven
       - run: ./mvnw package
+        env:
+          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/getracker
+          SPRING_DATASOURCE_PASSWORD: justpasszyx
