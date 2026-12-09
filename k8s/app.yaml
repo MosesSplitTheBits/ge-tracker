@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ge-tracker
+  template:
+    metadata:
+      labels:
+        app: ge-tracker
+    spec:
+      containers:
+        - name: ge-tracker
+          image: ge-tracker:1
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:postgresql://db:5432/getracker
+            - name: SPRING_DATASOURCE_USERNAME
+              value: moses
+            - name: SPRING_DATASOURCE_PASSWORD
+              value: justpasszyx
+          ports:
+            - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app
+spec:
+  selector:
+    app: ge-tracker
+  ports:
+    - port: 8080
