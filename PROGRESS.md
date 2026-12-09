@@ -20,15 +20,19 @@ Optional polish:
 - [ ] `.dockerignore`
 - [ ] `README.md`
 
-## Stage 2: PostgreSQL + price fetch (IN PROGRESS)
+## Stage 2: PostgreSQL + price fetch (DONE, 2026-12-08)
 
 - [x] `docker-compose.yml` with a `db` service (`postgres:18`, named volume `pgdata`)
 - [x] `app` service in compose (`build: .`, port 8080, `depends_on: db`, `SPRING_DATASOURCE_URL` pointing at host `db`)
-- [x] Spring Data JPA + PostgreSQL driver, datasource configured in `application.yml`
+- [x] Spring Data JPA + PostgreSQL driver, datasource configured in `application.yaml`
 - [x] App connects to Postgres inside compose
-- [ ] Price entity (`@Entity`) + repository ← next
-- [ ] `@Scheduled` job fetching the OSRS Wiki prices API
-- [ ] Endpoints: price history, biggest movers, flip margins
+- [x] `Price` entity + `PriceRepository` (schema via `ddl-auto: update`)
+- [x] `WikiClient` (`RestClient`, OSRS Wiki `/latest`, custom `User-Agent`)
+- [x] `PriceFetcher` with `@Scheduled` every 5 min (~4,559 prices per fetch)
+- [x] `GET /prices/{itemId}/history`
+- [x] `GET /flips` (JPQL query: top margins in the latest fetch)
+- [x] `GET /movers` (`MoverService`: latest vs ~1h ago, change % of high price)
+- [x] Dockerfile dependency caching (`./mvnw dependency:go-offline` in its own layer)
 
 Run everything:
 
@@ -36,7 +40,13 @@ Run everything:
 docker compose up --build
 ```
 
-## Stage 3: GitHub Actions (TODO)
+Later:
+
+- [ ] Flips: margin % (ROI) and trade volume
+- [ ] Movers: filter out cheap / low-volume junk items
+- [ ] Data retention (~1.3M rows/day at a 5-min fetch)
+
+## Stage 3: GitHub Actions (NEXT)
 
 - [ ] Build and test on every push
 
