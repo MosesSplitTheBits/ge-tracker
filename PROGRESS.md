@@ -46,10 +46,13 @@ Later:
 - [ ] Movers: filter out cheap / low-volume junk items
 - [ ] Data retention (~1.3M rows/day at a 5-min fetch)
 
-## Stage 3: GitHub Actions (NEXT)
+## Stage 3: GitHub Actions (DONE, 2026-12-09)
 
-- [ ] Build and test on every push
+- [x] `.github/workflows/ci.yml`: build and test on every push and pull request
+- [x] Postgres 16 service container with a `pg_isready` health check
+- [x] `actions/checkout` and `actions/setup-java` bumped to v5
+- [x] `MoverServiceTest`: 3 Mockito unit tests (change %, null old price, zero old price)
 
-## Stage 4: Kubernetes (TODO)
+## Stage 4: Kubernetes (NEXT)
 
 - [ ] Run the service locally on minikube
