@@ -40,12 +40,6 @@ Run everything:
 docker compose up --build
 ```
 
-Later:
-
-- [ ] Flips: margin % (ROI) and trade volume
-- [ ] Movers: filter out cheap / low-volume junk items
-- [ ] Data retention (~1.3M rows/day at a 5-min fetch)
-
 ## Stage 3: GitHub Actions (DONE, 2026-12-09)
 
 - [x] `.github/workflows/ci.yml`: build and test on every push and pull request
@@ -53,6 +47,26 @@ Later:
 - [x] `actions/checkout` and `actions/setup-java` bumped to v5
 - [x] `MoverServiceTest`: 3 Mockito unit tests (change %, null old price, zero old price)
 
-## Stage 4: Kubernetes (NEXT)
+## Stage 4: Kubernetes locally with minikube (DONE, 2026-12-09)
 
-- [ ] Run the service locally on minikube
+- [x] Image `ge-tracker:1` loaded into the cluster with `minikube image load`
+- [x] `k8s/postgres.yaml`: PVC `db-data` + `db` Deployment (volume mounted at `/var/lib/postgresql`) + `db` Service
+- [x] `k8s/app.yaml`: `app` Deployment + Service (datasource pointing at `db`)
+- [x] Self-healing verified (deleted pod is recreated)
+- [x] Data persistence verified after deleting the `db` pod
+
+Run it:
+
+```sh
+kubectl apply -f k8s/
+kubectl port-forward service/app 8080:8080
+```
+
+## Later
+
+- [ ] Flips: margin % (ROI) and trade volume
+- [ ] Movers: filter out cheap / low-volume junk items (min price / volume)
+- [ ] Data retention (~1.3M rows/day at a 5-min fetch)
+- [ ] Flyway migrations instead of `ddl-auto` (Kubernetes has no startup order)
+- [ ] Kubernetes Secret for the DB password
+- [ ] Test polish: `@BeforeEach`, behaviour-style test names
