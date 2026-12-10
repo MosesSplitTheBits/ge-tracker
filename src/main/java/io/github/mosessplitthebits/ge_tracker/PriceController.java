@@ -10,10 +10,12 @@ public class PriceController {
 
     private final PriceRepository repo;
     private final MoverService moverService;
+    private final FlipService flipService;
 
-    public PriceController(PriceRepository repo, MoverService moverService) {
+    public PriceController(PriceRepository repo, MoverService moverService, FlipService flipService) {
         this.repo = repo;
         this.moverService = moverService;
+        this.flipService = flipService;
     }
 
     @GetMapping("/prices/{itemId}/history")
@@ -22,8 +24,8 @@ public class PriceController {
     }
 
     @GetMapping("/flips")
-    public List<Price> flips() {
-        return repo.findTopMargins(Limit.of(20));
+    public List<Flip> flips() {
+        return flipService.topFlips();
     }
 
     @GetMapping("/movers")

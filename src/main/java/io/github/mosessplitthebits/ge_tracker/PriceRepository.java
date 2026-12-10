@@ -16,9 +16,10 @@ public interface PriceRepository extends JpaRepository<Price, Long> {
     SELECT p FROM Price p
     WHERE p.fetchedAt = (SELECT MAX(p2.fetchedAt) FROM Price p2)
       AND p.high IS NOT NULL AND p.low IS NOT NULL
-    ORDER BY (p.high - p.low) DESC
+      AND p.low >= 1000
+    ORDER BY (p.high - p.low) * 1.0 / p.low DESC
     """)
-    List<Price> findTopMargins(Limit limit);
+    List<Price> findTopRoi(Limit limit);
 
     @Query("SELECT MAX(p.fetchedAt) FROM Price p")
     Instant findLatestFetchTime();
