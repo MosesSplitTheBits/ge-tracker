@@ -33,6 +33,7 @@ public class MoverService {
             Long newPriceVal = now.getHigh();
             Long oldPriceVal = oldPrice.getHigh();
             if (newPriceVal == null || oldPriceVal == null || oldPriceVal == 0) continue;
+            if (now.getHighVolume() == 0 || !(newPriceVal >= 1000L && now.getHighVolume() >= 500L)) continue;
 
             double changePercent = ((double)(newPriceVal - oldPriceVal) / oldPriceVal*100);
 
