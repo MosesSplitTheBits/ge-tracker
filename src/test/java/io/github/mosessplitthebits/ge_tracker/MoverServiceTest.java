@@ -19,8 +19,8 @@ class MoverServiceTest {
         when(repo.findLatestFetchTime()).thenReturn(latest);
         when(repo.findLatestFetchTimeBefore(any())).thenReturn(hourAgo);
 
-        Price oldPrice = new Price(4151, 100L, 0L, hourAgo);
-        Price newPrice = new Price(4151, 150L, 0L, latest);
+        Price oldPrice = new Price(4151, 1000L,0L, 900L, 0L, hourAgo);
+        Price newPrice = new Price(4151, 1500L, 0L, 0L, 0L, latest);
         when(repo.findByFetchedAt(hourAgo)).thenReturn(List.of(oldPrice));
         when(repo.findByFetchedAt(latest)).thenReturn(List.of(newPrice));
 
@@ -44,8 +44,8 @@ class MoverServiceTest {
         when(repo.findLatestFetchTime()).thenReturn(latest);
         when(repo.findLatestFetchTimeBefore(any())).thenReturn(hourAgo);
 
-        Price oldPrice = new Price(4151, null, 0L, hourAgo);
-        Price newPrice = new Price(4151, 150L, 0L, latest);
+        Price oldPrice = new Price(4151, null, 0L, 0L, 0L, hourAgo);
+        Price newPrice = new Price(4151, 150L, 0L, 90L,0L, latest);
         when(repo.findByFetchedAt(hourAgo)).thenReturn(List.of(oldPrice));
         when(repo.findByFetchedAt(latest)).thenReturn(List.of(newPrice));
 
@@ -68,8 +68,8 @@ class MoverServiceTest {
         when(repo.findLatestFetchTime()).thenReturn(latest);
         when(repo.findLatestFetchTimeBefore(any())).thenReturn(hourAgo);
 
-        Price oldPrice = new Price(4151, 0L, 0L, hourAgo);
-        Price newPrice = new Price(4151, 150L, 0L, latest);
+        Price oldPrice = new Price(4151, 0L, 0L, 0l, 0L, hourAgo);
+        Price newPrice = new Price(4151, 150L, 0L, 0L, 0L, latest);
         when(repo.findByFetchedAt(hourAgo)).thenReturn(List.of(oldPrice));
         when(repo.findByFetchedAt(latest)).thenReturn(List.of(newPrice));
 

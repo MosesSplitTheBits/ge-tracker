@@ -17,4 +17,11 @@ public class WikiClient {
                 .retrieve()                        // send it, throw if the status is an error
                 .body(WikiLatestResponse.class);   // JSON → your record
     }
+
+    public WikiHourResponse fetchHour(){
+        return restClient.get()
+                .uri("/1h")
+                .retrieve()
+                .body(WikiHourResponse.class);
+    }
 }

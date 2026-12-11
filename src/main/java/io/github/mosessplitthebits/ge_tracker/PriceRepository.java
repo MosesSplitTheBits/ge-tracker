@@ -17,6 +17,8 @@ public interface PriceRepository extends JpaRepository<Price, Long> {
     WHERE p.fetchedAt = (SELECT MAX(p2.fetchedAt) FROM Price p2)
       AND p.high IS NOT NULL AND p.low IS NOT NULL
       AND p.low >= 1000
+      AND p.lowVolume >= 500
+      AND p.highVolume >= 500
     ORDER BY (p.high - p.low) * 1.0 / p.low DESC
     """)
     List<Price> findTopRoi(Limit limit);

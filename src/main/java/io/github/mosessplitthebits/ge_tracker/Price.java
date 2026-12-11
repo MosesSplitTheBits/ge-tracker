@@ -15,17 +15,37 @@ public class Price {
     private int itemId;
     private Long high;
     private Long low;
+    private Long highVolume;
+    private Long lowVolume;
     private Instant fetchedAt;   // when we grabbed this price
 
     protected Price() {
     }         // JPA needs an empty constructor
     
 
-    public Price(int itemId, Long high, Long low, Instant fetchedAt) {
+    public Price(int itemId, Long high, Long highVolume, Long low, Long lowVolume, Instant fetchedAt) {
         this.itemId = itemId;
         this.high = high;
         this.low = low;
+        this.highVolume = highVolume;
+        this.lowVolume = lowVolume;
         this.fetchedAt = fetchedAt;
+    }
+
+    public Long getLowVolume() {
+        return lowVolume;
+    }
+
+    public void setLowVolume(Long lowVolume) {
+        this.lowVolume = lowVolume;
+    }
+
+    public Long getHighVolume() {
+        return highVolume;
+    }
+
+    public void setHighVolume(Long highVolume) {
+        this.highVolume = highVolume;
     }
 
     public Long getHigh() {

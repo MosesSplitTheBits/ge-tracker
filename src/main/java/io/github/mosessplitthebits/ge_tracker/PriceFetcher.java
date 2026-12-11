@@ -22,15 +22,21 @@ public class PriceFetcher {
     @Scheduled(fixedRate = 300_000)   // every 5 minutes, in milliseconds
     public void fetchAndSave() {
         WikiLatestResponse latest = wiki.fetchLatest();
+        WikiHourResponse hour = wiki.fetchHour();
         Instant now = Instant.now();
         List<Price> prices = new ArrayList<>();
 
         for (Map.Entry<String, WikiLatestResponse.ItemPrice> entry : latest.data().entrySet()) {
             int itemid = Integer.parseInt(entry.getKey());
             WikiLatestResponse.ItemPrice p = entry.getValue();
-            Price newPrice = new Price(itemid, p.high(), p.low(), now);
-            prices.add(newPrice);
-
+            WikiHourResponse.ItemHour h = hour.data().get(entry.getKey());
+            long highVol = 0;
+            long lowVol = 0;
+            if(h != null){
+                if(h.highPriceVolume() != null) highVol = h.highPriceVolume();
+                if(h.lowPriceVolume() != null) lowVol = h.lowPriceVolume();
+            }
+            prices.add(new Price(itemid, p.high(), highVol, p.low(), lowVol, now));
         }
 
         repo.saveAll(prices);   // one call saves the whole list
