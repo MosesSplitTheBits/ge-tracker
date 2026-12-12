@@ -64,9 +64,14 @@ kubectl port-forward service/app 8080:8080
 
 ## Later
 
-- [ ] Flips: margin % (ROI) and trade volume
-- [ ] Movers: filter out cheap / low-volume junk items (min price / volume)
+- [x] Flips: margin + ROI % (2026-12-10/11)
+  - `Flip` record + `FlipService`; `GET /flips` returns margin and ROI %
+  - Sorted by ROI in the query, with `low >= 1000`
+  - Trade-volume filter: `highVolume` and `lowVolume >= 500` (from the Wiki `/1h` endpoint, stored on `Price`)
+- [x] Movers: skip cheap / low-volume junk (2026-12-11)
+  - Latest `high >= 1000` and `highVolume >= 500`
+  - New `skipLowVolumeItems` test in `MoverServiceTest`
+- [ ] Flyway migrations instead of `ddl-auto` (Kubernetes has no startup order) **(next)**
 - [ ] Data retention (~1.3M rows/day at a 5-min fetch)
-- [ ] Flyway migrations instead of `ddl-auto` (Kubernetes has no startup order)
 - [ ] Kubernetes Secret for the DB password
 - [ ] Test polish: `@BeforeEach`, behaviour-style test names
