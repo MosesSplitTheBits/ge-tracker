@@ -2,8 +2,10 @@ package io.github.mosessplitthebits.ge_tracker;
 
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
@@ -30,4 +32,9 @@ public interface PriceRepository extends JpaRepository<Price, Long> {
     Instant findLatestFetchTimeBefore(@Param("cutoff") Instant cutoff);
 
     List<Price> findByFetchedAt(Instant fetchedAt);
+
+    @Modifying
+    @Transactional
+    @Query("DELETE FROM Price p WHERE p.fetchedAt < :cutoff")
+    int deleteOlderThan(@Param("cutoff") Instant cutoff);
 }
