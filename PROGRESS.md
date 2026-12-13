@@ -43,7 +43,7 @@ docker compose up --build
 ## Stage 3: GitHub Actions (DONE, 2026-12-09)
 
 - [x] `.github/workflows/ci.yml`: build and test on every push and pull request
-- [x] Postgres 16 service container with a `pg_isready` health check
+- [x] Postgres service container (the `pg_isready` health check and the move to Postgres 18 came later, in Stage 5)
 - [x] `actions/checkout` and `actions/setup-java` bumped to v5
 - [x] `MoverServiceTest`: 3 Mockito unit tests (change %, null old price, zero old price)
 
@@ -71,7 +71,23 @@ kubectl port-forward service/app 8080:8080
 - [x] Movers: skip cheap / low-volume junk (2026-12-11)
   - Latest `high >= 1000` and `highVolume >= 500`
   - New `skipLowVolumeItems` test in `MoverServiceTest`
-- [ ] Flyway migrations instead of `ddl-auto` (Kubernetes has no startup order) **(next)**
-- [ ] Data retention (~1.3M rows/day at a 5-min fetch)
-- [ ] Kubernetes Secret for the DB password
-- [ ] Test polish: `@BeforeEach`, behaviour-style test names
+- [x] Flyway migrations, data retention, Kubernetes Secret and `@BeforeEach`: done in Stage 5 (below)
+- [ ] Behaviour-style test names (moved to Stage 6)
+
+## Stage 5: Production hardening (DONE, 2026-12-13)
+
+- [x] Flyway migrations: `V1` prices table, `V2` index on `fetched_at`, `V3` volume columns. Hibernate set to `ddl-auto: validate`
+- [x] Kubernetes Secret (`db-secret`) for the DB password, read with `secretKeyRef` in both manifests
+- [x] 7-day data retention job (runs hourly)
+- [x] CI: Postgres 18 service container with a `pg_isready` health check
+- [x] Code split into feature packages (`price`, `wiki`, `flip`, `mover`)
+- [x] Item names from the Wiki `/mapping` endpoint (in-memory cache)
+- [x] `@BeforeEach` in `MoverServiceTest`
+- [x] `README.md`
+
+## Stage 6: Next goals
+
+- [ ] CD: GitHub Actions builds the Docker image and pushes it to GitHub Container Registry, tagged with the git commit (no more hand-made `ge-tracker:3`)
+- [ ] Health probes: Spring Boot Actuator plus Kubernetes readiness and liveness probes, so Kubernetes knows when the app is actually ready
+- [ ] Tests for `FlipService` and `ItemCatalog`, plus clearer, behaviour-style test names
+- [ ] Buy limit in `/flips` (already stored as `limit`), turning the margin into a realistic profit per 4 hours
