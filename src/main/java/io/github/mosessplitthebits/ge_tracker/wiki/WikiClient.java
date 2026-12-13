@@ -1,7 +1,10 @@
 package io.github.mosessplitthebits.ge_tracker.wiki;
 
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+
+import java.util.List;
 
 @Component   // Spring creates one instance and can inject it anywhere
 public class WikiClient {
@@ -23,5 +26,12 @@ public class WikiClient {
                 .uri("/1h")
                 .retrieve()
                 .body(WikiHourResponse.class);
+    }
+
+    public List<WikiItem> fetchMapping() {
+        return restClient.get()
+                .uri("/mapping")
+                .retrieve()
+                .body(new ParameterizedTypeReference<List<WikiItem>>() {});
     }
 }

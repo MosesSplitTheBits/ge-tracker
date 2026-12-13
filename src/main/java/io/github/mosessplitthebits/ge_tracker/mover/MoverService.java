@@ -2,6 +2,7 @@ package io.github.mosessplitthebits.ge_tracker.mover;
 
 import io.github.mosessplitthebits.ge_tracker.price.Price;
 import io.github.mosessplitthebits.ge_tracker.price.PriceRepository;
+import io.github.mosessplitthebits.ge_tracker.wiki.ItemCatalog;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
@@ -12,9 +13,12 @@ import java.util.*;
 public class MoverService {
 
     private final PriceRepository repo;
+    private final ItemCatalog catalog;
 
-    public MoverService(PriceRepository repo) {
+    public MoverService(PriceRepository repo, ItemCatalog catalog) {
+
         this.repo = repo;
+        this.catalog = catalog;
     }
 
     public List<Mover> topMovers() {
@@ -38,8 +42,9 @@ public class MoverService {
             if (now.getHighVolume() == 0 || !(newPriceVal >= 1000L && now.getHighVolume() >= 500L)) continue;
 
             double changePercent = ((double)(newPriceVal - oldPriceVal) / oldPriceVal*100);
+            String name = catalog.nameOf(now.getItemId());
 
-            Mover newMover = new Mover(now.getItemId(), oldPriceVal, newPriceVal,changePercent);
+            Mover newMover = new Mover(now.getItemId(), name, oldPriceVal, newPriceVal,changePercent);
             movers.add(newMover);
 
         }

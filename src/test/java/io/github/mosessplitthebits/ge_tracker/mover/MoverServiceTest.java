@@ -2,6 +2,8 @@ package io.github.mosessplitthebits.ge_tracker.mover;
 
 import io.github.mosessplitthebits.ge_tracker.price.Price;
 import io.github.mosessplitthebits.ge_tracker.price.PriceRepository;
+import io.github.mosessplitthebits.ge_tracker.wiki.ItemCatalog;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import java.time.Instant;
 import java.util.List;
@@ -11,10 +13,21 @@ import static org.mockito.Mockito.*;
 
 class MoverServiceTest {
 
+    private PriceRepository repo;
+    private ItemCatalog catalog;
+    private MoverService service;
+
+    @BeforeEach
+    void setUp() {
+        // fresh fakes before every test, so tests can't affect each other
+        repo = mock(PriceRepository.class);
+        catalog = mock(ItemCatalog.class);
+        service = new MoverService(repo, catalog);
+    }
+
     @Test
     void computesPercentChange() {
-        // ARRANGE: a fake repository that returns what we tell it
-        PriceRepository repo = mock(PriceRepository.class);
+        // ARRANGE: tell the fake repository what to return
         Instant latest = Instant.parse("2026-12-09T12:00:00Z");
         Instant hourAgo = Instant.parse("2026-12-09T11:00:00Z");
 
@@ -28,7 +41,7 @@ class MoverServiceTest {
 
 
         // ACT
-        List<Mover> result = new MoverService(repo).topMovers();
+        List<Mover> result = service.topMovers();
 
         // ASSERT
         assertEquals(1, result.size());
@@ -38,8 +51,7 @@ class MoverServiceTest {
 
     @Test
     void skipsItemWhenOldPriceIsNull() {
-        // ARRANGE: a fake repository that returns what we tell it
-        PriceRepository repo = mock(PriceRepository.class);
+        // ARRANGE: tell the fake repository what to return
         Instant latest = Instant.parse("2026-12-09T12:00:00Z");
         Instant hourAgo = Instant.parse("2026-12-09T11:00:00Z");
 
@@ -53,7 +65,7 @@ class MoverServiceTest {
 
 
         // ACT
-        List<Mover> result = new MoverService(repo).topMovers();
+        List<Mover> result = service.topMovers();
 
         // ASSERT
         assertEquals(0, result.size());
@@ -62,8 +74,7 @@ class MoverServiceTest {
 
     @Test
     void skipWhenOldPriceIsZero() {
-        // ARRANGE: a fake repository that returns what we tell it
-        PriceRepository repo = mock(PriceRepository.class);
+        // ARRANGE: tell the fake repository what to return
         Instant latest = Instant.parse("2026-12-09T12:00:00Z");
         Instant hourAgo = Instant.parse("2026-12-09T11:00:00Z");
 
@@ -77,7 +88,7 @@ class MoverServiceTest {
 
 
         // ACT
-        List<Mover> result = new MoverService(repo).topMovers();
+        List<Mover> result = service.topMovers();
 
         // ASSERT
         assertEquals(0, result.size());
@@ -86,7 +97,6 @@ class MoverServiceTest {
 
     @Test
     void skipLowVolumeItems(){
-        PriceRepository repo = mock(PriceRepository.class);
         Instant hourAgo = Instant.parse("2026-12-09T11:00:00Z");
         Instant latest = Instant.parse("2026-12-09T12:00:00Z");
 
@@ -98,7 +108,7 @@ class MoverServiceTest {
         when(repo.findByFetchedAt(hourAgo)).thenReturn(List.of(oldPrice));
         when(repo.findByFetchedAt(latest)).thenReturn(List.of(newPrice));
         // ACT
-        List<Mover> result = new MoverService(repo).topMovers();
+        List<Mover> result = service.topMovers();
 
         // ASSERT
         assertEquals(0, result.size());
