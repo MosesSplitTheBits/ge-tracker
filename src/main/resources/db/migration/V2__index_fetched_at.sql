@@ -1,0 +1,1 @@
+CREATE INDEX idx_prices_fetched_at ON prices (fetched_at);
