@@ -106,9 +106,18 @@ The context test needs a running Postgres on `localhost:5432` (for example `dock
 
 ## Roadmap
 
-- [ ] Flyway migrations instead of Hibernate `ddl-auto` (Kubernetes has no startup order, so schema creation shouldn't depend on which pod starts first)
-- [ ] Kubernetes Secret for the database password (it's in plain text in the manifests today, which is fine for local dev only)
-- [ ] Data retention (~1.3M rows a day at a 5-minute fetch)
-- [ ] Test polish
+Done:
+
+- [x] Flyway migrations instead of Hibernate `ddl-auto` (Kubernetes has no startup order, so schema creation shouldn't depend on which pod starts first)
+- [x] Kubernetes Secret for the database password (created by hand, never committed)
+- [x] Data retention: a scheduled job deletes snapshots older than 7 days
+- [x] Test polish: `@BeforeEach` setup in `MoverServiceTest`
+
+Next:
+
+- [ ] CD: build the image in GitHub Actions and push it to GitHub Container Registry, tagged with the git commit
+- [ ] Health probes: Spring Boot Actuator plus Kubernetes readiness and liveness probes
+- [ ] Tests for `FlipService` and `ItemCatalog`, with behaviour-style test names
+- [ ] Buy limit in `/flips`, for a realistic profit per 4 hours
 
 Step-by-step progress is tracked in [PROGRESS.md](PROGRESS.md).
