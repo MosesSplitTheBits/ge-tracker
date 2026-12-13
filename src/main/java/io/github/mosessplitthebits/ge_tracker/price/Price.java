@@ -1,4 +1,4 @@
-package io.github.mosessplitthebits.ge_tracker;
+package io.github.mosessplitthebits.ge_tracker.price;
 
 import jakarta.persistence.*;
 

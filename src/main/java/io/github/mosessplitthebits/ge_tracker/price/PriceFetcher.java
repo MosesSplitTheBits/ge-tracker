@@ -1,5 +1,8 @@
-package io.github.mosessplitthebits.ge_tracker;
+package io.github.mosessplitthebits.ge_tracker.price;
 
+import io.github.mosessplitthebits.ge_tracker.wiki.WikiClient;
+import io.github.mosessplitthebits.ge_tracker.wiki.WikiHourResponse;
+import io.github.mosessplitthebits.ge_tracker.wiki.WikiLatestResponse;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 

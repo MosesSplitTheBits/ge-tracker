@@ -1,5 +1,7 @@
-package io.github.mosessplitthebits.ge_tracker;
+package io.github.mosessplitthebits.ge_tracker.mover;
 
+import io.github.mosessplitthebits.ge_tracker.price.Price;
+import io.github.mosessplitthebits.ge_tracker.price.PriceRepository;
 import org.junit.jupiter.api.Test;
 import java.time.Instant;
 import java.util.List;

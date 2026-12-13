@@ -1,4 +1,4 @@
-package io.github.mosessplitthebits.ge_tracker;
+package io.github.mosessplitthebits.ge_tracker.wiki;
 
 import java.util.Map;
 

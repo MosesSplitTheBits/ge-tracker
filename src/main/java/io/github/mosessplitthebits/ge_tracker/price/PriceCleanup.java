@@ -1,4 +1,4 @@
-package io.github.mosessplitthebits.ge_tracker;
+package io.github.mosessplitthebits.ge_tracker.price;
 
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;

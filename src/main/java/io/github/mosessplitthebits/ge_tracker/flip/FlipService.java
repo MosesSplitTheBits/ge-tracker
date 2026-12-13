@@ -1,5 +1,7 @@
-package io.github.mosessplitthebits.ge_tracker;
+package io.github.mosessplitthebits.ge_tracker.flip;
 
+import io.github.mosessplitthebits.ge_tracker.price.Price;
+import io.github.mosessplitthebits.ge_tracker.price.PriceRepository;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 

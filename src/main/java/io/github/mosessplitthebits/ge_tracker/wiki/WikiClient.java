@@ -1,4 +1,4 @@
-package io.github.mosessplitthebits.ge_tracker;
+package io.github.mosessplitthebits.ge_tracker.wiki;
 
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
