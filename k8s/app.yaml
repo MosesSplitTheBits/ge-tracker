@@ -22,7 +22,10 @@ spec:
             - name: SPRING_DATASOURCE_USERNAME
               value: moses
             - name: SPRING_DATASOURCE_PASSWORD
-              value: justpasszyx
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: password
           ports:
             - containerPort: 8080
 ---

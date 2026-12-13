@@ -27,12 +27,15 @@ spec:
         - name: postgres
           image: postgres:18
           env:
-            - name: POSTGRES_USER
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:postgresql://db:5432/getracker
+            - name: SPRING_DATASOURCE_USERNAME
               value: moses
-            - name: POSTGRES_PASSWORD
-              value: justpasszyx
-            - name: POSTGRES_DB
-              value: getracker
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: password
           ports:
             - containerPort: 5432
           volumeMounts:

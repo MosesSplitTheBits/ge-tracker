@@ -78,12 +78,14 @@ Requires minikube and kubectl.
 minikube start
 docker build -t ge-tracker:1 .
 minikube image load ge-tracker:1
+kubectl create secret generic db-secret --from-literal=password=<your-password>
 kubectl apply -f k8s/postgres.yaml
 kubectl apply -f k8s/app.yaml
 kubectl port-forward service/app 8080:8080
 ```
 
 `k8s/postgres.yaml` has a PersistentVolumeClaim, a Deployment and a Service for the database. `k8s/app.yaml` has the app's Deployment and Service. Apply the database first: Kubernetes has no startup order, so give Postgres a moment before the app starts (see the roadmap).
+The DB password lives in a Kubernetes Secret (db-secret), which is created by hand so it never goes into git.
 
 ### Tests
 
