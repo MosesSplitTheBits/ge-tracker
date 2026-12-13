@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: ge-tracker
-          image: ge-tracker:1
+          image: ge-tracker:3
           imagePullPolicy: IfNotPresent
           env:
             - name: SPRING_DATASOURCE_URL
