@@ -18,7 +18,7 @@ docker run --rm -p 8080:8080 ge-tracker
 Optional polish:
 
 - [ ] `.dockerignore`
-- [ ] `README.md`
+- [x] `README.md`
 
 ## Stage 2: PostgreSQL + price fetch (DONE, 2026-12-08)
 
