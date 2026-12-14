@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: ge-tracker
-          image: ge-tracker:3
+          image: ghcr.io/mosessplitthebits/ge-tracker:78d4d6edb784517544c9f35d3cbe5e60231e040b
           imagePullPolicy: IfNotPresent
           env:
             - name: SPRING_DATASOURCE_URL
