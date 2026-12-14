@@ -40,6 +40,7 @@ class MoverServiceTest {
         when(repo.findByFetchedAt(latest)).thenReturn(List.of(newPrice));
 
 
+
         // ACT
         List<Mover> result = service.topMovers();
 
