@@ -31,7 +31,9 @@ public class FlipService {
             long margin = p.getHigh() - p.getLow();
             double roi = (double) margin / p.getLow() * 100;
             String name = catalog.nameOf(p.getItemId());
-            Flip newFlip = new Flip(p.getItemId(), name, p.getHigh(),p.getLow(),margin,roi);
+            Integer limit = catalog.limitOf(p.getItemId());
+            Long profit4Hr = (limit == null) ? null : margin * limit;
+            Flip newFlip = new Flip(p.getItemId(), name, p.getHigh(),p.getLow(),margin,roi, limit, profit4Hr);
             result.add(newFlip);
         }
 

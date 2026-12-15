@@ -11,7 +11,7 @@ import java.util.Map;
 public class ItemCatalog {
 
     private final WikiClient wikiClient;
-    private volatile Map<Integer, String> names = Map.of();
+    private volatile Map<Integer, WikiItem> items = Map.of();
 
     public ItemCatalog(WikiClient wikiClient) {
         this.wikiClient = wikiClient;
@@ -19,19 +19,26 @@ public class ItemCatalog {
 
     @Scheduled(fixedRate = 86_400_000) // runs at startup, then daily
     public void refresh() {
-        List<WikiItem> items = wikiClient.fetchMapping();
-        Map<Integer, String> fresh = new HashMap<>();
-        for(WikiItem item : items){
+        List<WikiItem> itemsList = wikiClient.fetchMapping();
+        Map<Integer, WikiItem> fresh = new HashMap<>();
+        for(WikiItem item : itemsList){
             int itemId = item.id();
-            String name = item.name();
-            fresh.put(itemId, name);
+            fresh.put(itemId, item);
         }
         //Makes map readonly for safety.
-        names = Map.copyOf(fresh);
-        System.out.println("Loaded " + names.size() + " item names");
+        items = Map.copyOf(fresh);
+        System.out.println("Loaded " + items.size() + " item names");
     }
 
     public String nameOf(int itemId) {
-        return names.getOrDefault(itemId, "Unknown item " + itemId);
+        WikiItem item = items.get(itemId);
+        if(item == null) return "Unknown item " + itemId;
+        return item.name();
+    }
+
+    public Integer limitOf(int itemId) {
+        WikiItem item = items.get(itemId);
+        if(item == null) return null;
+        return item.limit();
     }
 }
