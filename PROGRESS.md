@@ -87,7 +87,13 @@ kubectl port-forward service/app 8080:8080
 
 ## Stage 6: Next goals
 
-- [ ] CD: GitHub Actions builds the Docker image and pushes it to GitHub Container Registry, tagged with the git commit (no more hand-made `ge-tracker:3`)
+- [x] CD: GitHub Actions builds the Docker image and pushes it to GitHub Container Registry, tagged with the git commit (no more hand-made `ge-tracker:3`) (DONE, 2026-12-14)
+  - `.github/workflows/docker.yml`: on every push to `main`, logs in to GHCR with `GITHUB_TOKEN` and pushes `ghcr.io/mosessplitthebits/ge-tracker:<commit sha>`
+  - Multi-arch image (`linux/amd64` + `linux/arm64`) via QEMU + Buildx, so it runs on CI runners and on an Apple Silicon Mac
+  - GitHub Actions layer cache (`cache-from` / `cache-to: type=gha`) for faster builds
+  - Package is public, so anyone (and minikube) can pull it without logging in
+  - `k8s/app.yaml` now pulls the image from GHCR instead of a hand-loaded `ge-tracker:3`
+- [x] `MoverServiceTest` `@BeforeEach` and `ItemCatalog` mock committed, CI green (2026-12-14)
 - [ ] Health probes: Spring Boot Actuator plus Kubernetes readiness and liveness probes, so Kubernetes knows when the app is actually ready
 - [ ] Tests for `FlipService` and `ItemCatalog`, plus clearer, behaviour-style test names
 - [ ] Buy limit in `/flips` (already stored as `limit`), turning the margin into a realistic profit per 4 hours

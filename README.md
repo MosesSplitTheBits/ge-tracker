@@ -11,7 +11,7 @@ I built it to learn the path from code to a running service by hand: containers,
 - **Java 21**, **Spring Boot 4** (Spring Web MVC, Spring Data JPA, `@Scheduled`), Maven
 - **PostgreSQL**
 - **Docker** (multi-stage build) and **Docker Compose**
-- **GitHub Actions** (build + tests on every push and pull request)
+- **GitHub Actions** (build + tests on every push and pull request; image pushed to GitHub Container Registry on every push to `main`)
 - **Kubernetes** on minikube
 - **JUnit 5 + Mockito** for unit tests
 
@@ -76,15 +76,13 @@ Requires minikube and kubectl.
 
 ```sh
 minikube start
-docker build -t ge-tracker:1 .
-minikube image load ge-tracker:1
 kubectl create secret generic db-secret --from-literal=password=<your-password>
 kubectl apply -f k8s/postgres.yaml
 kubectl apply -f k8s/app.yaml
 kubectl port-forward service/app 8080:8080
 ```
 
-`k8s/postgres.yaml` has a PersistentVolumeClaim, a Deployment and a Service for the database. `k8s/app.yaml` has the app's Deployment and Service. Apply the database first: Kubernetes has no startup order, so give Postgres a moment before the app starts (see the roadmap).
+`k8s/postgres.yaml` has a PersistentVolumeClaim, a Deployment and a Service for the database. `k8s/app.yaml` has the app's Deployment and Service; it pulls the image from GitHub Container Registry (`ghcr.io/mosessplitthebits/ge-tracker`, tagged with a commit SHA), so there is no local build step. Apply the database first: Kubernetes has no startup order, so give Postgres a moment before the app starts (see the roadmap).
 The DB password lives in a Kubernetes Secret (db-secret), which is created by hand so it never goes into git.
 
 ### Tests
@@ -101,6 +99,7 @@ The context test needs a running Postgres on `localhost:5432` (for example `dock
 - **Service names as hostnames.** Inside Compose and Kubernetes the app reaches the database at `db`, not `localhost`, because each container has its own network namespace. The URL is overridden with the `SPRING_DATASOURCE_URL` environment variable, so the same image runs locally, in Compose, in CI and in Kubernetes.
 - **Volume stored, not fetched live.** Trade volume is saved on each `Price` row instead of being fetched per request. That keeps the external API out of the request path and lets `/flips` filter in one SQL query.
 - **Filtering out junk.** Sorting raw margin favoured rare, expensive items, and sorting by ROI favoured one-off silly listings. The price floor and volume threshold make the results reflect items that actually trade.
+- **CD to a registry, tagged by commit.** Every push to `main` builds a multi-arch image (amd64 + arm64) and pushes it to GHCR, tagged with the commit SHA. A SHA tag is immutable, so a deployment always points at exactly one known build and rolling back means pointing at an older SHA. The GitHub Actions layer cache keeps rebuilds fast.
 - **CI with a real database.** GitHub Actions starts a Postgres service container, so the Spring context test runs against a real database instead of a mock. Business logic in `MoverService` is unit tested with a mocked repository (Mockito).
 - **Kubernetes self-healing and persistence.** Deleting the `db` pod makes the Deployment recreate it, and the data survives because it lives on the PersistentVolumeClaim, not in the container.
 
@@ -112,10 +111,10 @@ Done:
 - [x] Kubernetes Secret for the database password (created by hand, never committed)
 - [x] Data retention: a scheduled job deletes snapshots older than 7 days
 - [x] Test polish: `@BeforeEach` setup in `MoverServiceTest`
+- [x] CD: build the image in GitHub Actions and push it to GitHub Container Registry, tagged with the git commit (multi-arch, layer cache; Kubernetes pulls it from there)
 
 Next:
 
-- [ ] CD: build the image in GitHub Actions and push it to GitHub Container Registry, tagged with the git commit
 - [ ] Health probes: Spring Boot Actuator plus Kubernetes readiness and liveness probes
 - [ ] Tests for `FlipService` and `ItemCatalog`, with behaviour-style test names
 - [ ] Buy limit in `/flips`, for a realistic profit per 4 hours
