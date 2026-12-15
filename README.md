@@ -39,6 +39,7 @@ OSRS Wiki API (/latest, /1h)
 | GET | `/prices/{itemId}/history` | Every stored snapshot for one item, oldest first |
 | GET | `/flips` | Top 20 items by margin % (ROI) in the latest snapshot. Only items with a buy price of at least 1,000 gp and at least 500 trades per hour on both sides |
 | GET | `/movers` | Top 20 items by price change % over the last hour (up or down). Only items priced at least 1,000 gp with at least 500 trades per hour |
+| GET | `/actuator/health/readiness`, `/actuator/health/liveness` | Health checks used by the Kubernetes probes (readiness includes the database) |
 | GET | `/hello` | Returns `Hello!` (smoke test from stage 1) |
 
 Example (`4151` is the Abyssal whip):
@@ -51,7 +52,7 @@ curl localhost:8080/flips
 A `/flips` entry has this shape (numbers are illustrative):
 
 ```json
-{ "itemId": 4151, "high": 1520000, "low": 1450000, "margin": 70000, "roiPercent": 4.83 }
+{ "itemId": 4151, "name": "Abyssal whip", "high": 1520000, "low": 1450000, "margin": 70000, "roiPercent": 4.83, "buyLimit": 70, "profitPer4h": 4900000 }
 ```
 
 `/movers` needs at least an hour of collected data before it returns anything.
@@ -112,11 +113,15 @@ Done:
 - [x] Data retention: a scheduled job deletes snapshots older than 7 days
 - [x] Test polish: `@BeforeEach` setup in `MoverServiceTest`
 - [x] CD: build the image in GitHub Actions and push it to GitHub Container Registry, tagged with the git commit (multi-arch, layer cache; Kubernetes pulls it from there)
+- [x] Health probes: Spring Boot Actuator plus Kubernetes readiness (includes the database) and liveness probes, so rolling updates have zero downtime
+- [x] Tests for `FlipService` and `ItemCatalog` (12 tests in total)
+- [x] Buy limit in `/flips`, for a realistic profit per 4 hours (`buyLimit`, `profitPer4h`)
 
-Next:
+Next (tentative):
 
-- [ ] Health probes: Spring Boot Actuator plus Kubernetes readiness and liveness probes
-- [ ] Tests for `FlipService` and `ItemCatalog`, with behaviour-style test names
-- [ ] Buy limit in `/flips`, for a realistic profit per 4 hours
+- [ ] Testcontainers integration test for the `/flips` SQL query
+- [ ] Prometheus metrics through Actuator, plus a custom metric
+- [ ] GitOps with Argo CD on minikube
+- [ ] `/flips?sort=roi|profit`
 
 Step-by-step progress is tracked in [PROGRESS.md](PROGRESS.md).
