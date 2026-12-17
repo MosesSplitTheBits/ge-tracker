@@ -85,7 +85,7 @@ kubectl port-forward service/app 8080:8080
 - [x] `@BeforeEach` in `MoverServiceTest`
 - [x] `README.md`
 
-## Stage 6: Next goals
+## Stage 6: Delivery and observability (DONE, 2026-12-15)
 
 - [x] CD: GitHub Actions builds the Docker image and pushes it to GitHub Container Registry, tagged with the git commit (no more hand-made `ge-tracker:3`) (DONE, 2026-12-14)
   - `.github/workflows/docker.yml`: on every push to `main`, logs in to GHCR with `GITHUB_TOKEN` and pushes `ghcr.io/mosessplitthebits/ge-tracker:<commit sha>`
@@ -94,6 +94,20 @@ kubectl port-forward service/app 8080:8080
   - Package is public, so anyone (and minikube) can pull it without logging in
   - `k8s/app.yaml` now pulls the image from GHCR instead of a hand-loaded `ge-tracker:3`
 - [x] `MoverServiceTest` `@BeforeEach` and `ItemCatalog` mock committed, CI green (2026-12-14)
-- [ ] Health probes: Spring Boot Actuator plus Kubernetes readiness and liveness probes, so Kubernetes knows when the app is actually ready
-- [ ] Tests for `FlipService` and `ItemCatalog`, plus clearer, behaviour-style test names
-- [ ] Buy limit in `/flips` (already stored as `limit`), turning the margin into a realistic profit per 4 hours
+- [x] Health probes (2026-12-15)
+  - `spring-boot-starter-actuator`; readiness group includes `readinessState` and `db`, so the pod is only "ready" when it can reach Postgres
+  - Hikari `connection-timeout: 3000` so the health check fails fast when the db is down
+  - `k8s/app.yaml`: readiness probe on `/actuator/health/readiness`, liveness probe on `/actuator/health/liveness`
+  - Rolling update to a new image SHA verified with zero downtime: the old pod keeps serving until the new one is ready
+- [x] Tests (2026-12-15)
+  - `FlipServiceTest` (3 tests) and `ItemCatalogTest` (4 tests), 12 tests green in total
+- [x] Buy limit in `/flips` (2026-12-15)
+  - `ItemCatalog` now keeps the full `WikiItem` (name + GE buy `limit`) per item id
+  - `Flip` has `buyLimit` and `profitPer4h` (margin x buy limit; `null` when the limit is unknown)
+
+## Stage 7: Next goals (tentative, may change)
+
+- [ ] Testcontainers integration test for `PriceRepository.findTopRoi` (the ROI sort and filters live in SQL, so only a real database can test them)
+- [ ] Prometheus metrics through Actuator, plus a custom metric
+- [ ] GitOps with Argo CD on minikube, so a new image SHA in git deploys itself
+- [ ] `/flips?sort=roi|profit`
