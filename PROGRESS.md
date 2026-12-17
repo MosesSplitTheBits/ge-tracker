@@ -99,15 +99,20 @@ kubectl port-forward service/app 8080:8080
   - Hikari `connection-timeout: 3000` so the health check fails fast when the db is down
   - `k8s/app.yaml`: readiness probe on `/actuator/health/readiness`, liveness probe on `/actuator/health/liveness`
   - Rolling update to a new image SHA verified with zero downtime: the old pod keeps serving until the new one is ready
+  - Readiness verified on minikube (2026-12-17): with `db` scaled to 0 the app pod went to 0/1 and kept Running with no restart, and it came back to 1/1 when `db` returned
 - [x] Tests (2026-12-15)
   - `FlipServiceTest` (3 tests) and `ItemCatalogTest` (4 tests), 12 tests green in total
 - [x] Buy limit in `/flips` (2026-12-15)
   - `ItemCatalog` now keeps the full `WikiItem` (name + GE buy `limit`) per item id
   - `Flip` has `buyLimit` and `profitPer4h` (margin x buy limit; `null` when the limit is unknown)
 
-## Stage 7: Next goals (tentative, may change)
+## Stage 7: Testing, metrics and GitOps (IN PROGRESS, started 2026-12-17)
 
 - [ ] Testcontainers integration test for `PriceRepository.findTopRoi` (the ROI sort and filters live in SQL, so only a real database can test them)
 - [ ] Prometheus metrics through Actuator, plus a custom metric
 - [ ] GitOps with Argo CD on minikube, so a new image SHA in git deploys itself
-- [ ] `/flips?sort=roi|profit`
+
+## Stage 8: Features
+
+- [ ] `/flips?sort=roi|profit` (sort flips by ROI % or by profit per 4 hours)
+- [ ] Brainstorm further features

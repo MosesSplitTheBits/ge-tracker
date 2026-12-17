@@ -117,11 +117,15 @@ Done:
 - [x] Tests for `FlipService` and `ItemCatalog` (12 tests in total)
 - [x] Buy limit in `/flips`, for a realistic profit per 4 hours (`buyLimit`, `profitPer4h`)
 
-Next (tentative):
+Next (Stage 7):
 
 - [ ] Testcontainers integration test for the `/flips` SQL query
 - [ ] Prometheus metrics through Actuator, plus a custom metric
 - [ ] GitOps with Argo CD on minikube
+
+Later (Stage 8, features):
+
 - [ ] `/flips?sort=roi|profit`
+- [ ] More features (to be brainstormed)
 
 Step-by-step progress is tracked in [PROGRESS.md](PROGRESS.md).
