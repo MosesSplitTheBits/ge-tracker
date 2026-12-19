@@ -3,6 +3,8 @@ package io.github.mosessplitthebits.ge_tracker.price;
 import io.github.mosessplitthebits.ge_tracker.wiki.WikiClient;
 import io.github.mosessplitthebits.ge_tracker.wiki.WikiHourResponse;
 import io.github.mosessplitthebits.ge_tracker.wiki.WikiLatestResponse;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -16,10 +18,14 @@ public class PriceFetcher {
 
     private final WikiClient wiki;
     private final PriceRepository repo;
+    private final Counter pricesSaved;
 
-    public PriceFetcher(WikiClient wiki, PriceRepository repo) {  // Spring injects both
+    public PriceFetcher(WikiClient wiki, PriceRepository repo, MeterRegistry registry) {  // Spring injects both
         this.wiki = wiki;
         this.repo = repo;
+        this.pricesSaved = Counter.builder("getracker.prices.saved")
+                .description("Prices saved from the Wiki API")
+                .register(registry);
     }
 
     @Scheduled(fixedRate = 300_000)   // every 5 minutes, in milliseconds
@@ -43,6 +49,7 @@ public class PriceFetcher {
         }
 
         repo.saveAll(prices);   // one call saves the whole list
+        pricesSaved.increment(prices.size());
         System.out.println("Saved " + prices.size() + " prices");
     }
 }

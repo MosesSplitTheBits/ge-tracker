@@ -22,4 +22,8 @@ management:
             - readinessState
             - db
           show-components: always
+  endpoints:
+    web:
+      exposure:
+        include: health, prometheus
 
