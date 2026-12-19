@@ -28,7 +28,7 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
-      - run: ./mvnw package
+      - run: ./mvnw verify
         env:
           SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/getracker
           SPRING_DATASOURCE_PASSWORD: justpasszyx
