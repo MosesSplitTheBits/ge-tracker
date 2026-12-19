@@ -106,13 +106,23 @@ kubectl port-forward service/app 8080:8080
   - `ItemCatalog` now keeps the full `WikiItem` (name + GE buy `limit`) per item id
   - `Flip` has `buyLimit` and `profitPer4h` (margin x buy limit; `null` when the limit is unknown)
 
-## Stage 7: Testing, metrics and GitOps (IN PROGRESS, started 2026-12-17)
+## Stage 7: Testing, metrics and GitOps (DONE, 2026-12-19)
 
-- [ ] Testcontainers integration test for `PriceRepository.findTopRoi` (the ROI sort and filters live in SQL, so only a real database can test them)
-- [ ] Prometheus metrics through Actuator, plus a custom metric
-- [ ] GitOps with Argo CD on minikube, so a new image SHA in git deploys itself
+- [x] Testcontainers integration tests for `PriceRepository.findTopRoi` (the ROI sort and filters live in SQL, so only a real database can test them)
+  - `PriceRepositoryIT`: `@DataJpaTest` + `@Testcontainers` with a throwaway `postgres:18` container (`@ServiceConnection`), schema created by the Flyway migrations
+  - 7 tests: empty table, sort by ROI highest first, 1000 gp price floor, 500-volume floor on both sides, missing prices, latest snapshot only, limit
+  - `maven-failsafe-plugin` runs `*IT` classes; CI now runs `./mvnw verify` instead of `package`, so the integration tests run on GitHub Actions
+- [x] Prometheus metrics through Actuator, plus a custom metric
+  - `micrometer-registry-prometheus`; `/actuator/prometheus` exposed (`management.endpoints.web.exposure.include: health, prometheus`)
+  - Custom counter `getracker.prices.saved` in `PriceFetcher` (incremented by the number of prices saved per fetch)
+  - `prometheus` service in `docker-compose.yml` scraping `host.docker.internal:8080` every 15s (`prometheus.yml`); target UP and the counter visible in the Prometheus UI
+- [x] GitOps with Argo CD on minikube
+  - Argo CD installed in the `argocd` namespace, UI through `kubectl port-forward`
+  - `argocd/ge-tracker-app.yaml`: Application watching `k8s/` on `main`, automated sync with `prune` and `selfHeal`
+  - Self-heal verified: scaling the app by hand is reverted to what git says
+  - Deploys now come from git: a push that changes `k8s/` (for example a new image SHA) is synced by Argo CD, no `kubectl apply` needed
 
-## Stage 8: Features
+## Stage 8: Features (NEXT)
 
 - [ ] `/flips?sort=roi|profit` (sort flips by ROI % or by profit per 4 hours)
 - [ ] Brainstorm further features
