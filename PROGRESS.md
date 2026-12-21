@@ -122,7 +122,18 @@ kubectl port-forward service/app 8080:8080
   - Self-heal verified: scaling the app by hand is reverted to what git says
   - Deploys now come from git: a push that changes `k8s/` (for example a new image SHA) is synced by Argo CD, no `kubectl apply` needed
 
-## Stage 8: Features (NEXT)
+## Stage 8: Features (IN PROGRESS)
 
-- [ ] `/flips?sort=roi|profit` (sort flips by ROI % or by profit per 4 hours)
-- [ ] Brainstorm further features
+- [x] `/flips?sort=roi|profit` (DONE, 2026-12-21)
+  - `@RequestParam sort` on `/flips`, default `roi` (unchanged behaviour)
+  - `sort=roi`: `findTopRoi` sorts by ROI in SQL and takes 20
+  - `sort=profit`: new `PriceRepository.findLatestFlippable()` returns all latest prices that pass the filters (no limit); `FlipService.topByProfit` builds the flips, sorts by `profitPer4h` (margin x buy limit) in Java and takes 20. The buy limit lives in the in-memory `ItemCatalog`, not in the database, so this sort can't happen in SQL
+  - Both queries now also require `high > low`, which drops crossed or stale quotes (negative margins)
+  - `toFlip` helper shared by both paths in `FlipService`
+  - `PriceRepositoryIT` green, CI green
+- [ ] Brainstorm further features (NEXT session)
+
+## Later / parked
+
+- [ ] Automate the image SHA bump in `k8s/app.yaml` (a CI step that commits the new tag with `yq`, or Argo CD Image Updater), so a push to `main` deploys without a manual edit
+- [ ] Optional: an `items` table with `buy_limit`, so `sort=profit` can be done in SQL with a JOIN instead of in memory

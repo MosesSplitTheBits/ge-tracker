@@ -39,7 +39,7 @@ OSRS Wiki API (/latest, /1h)
 | Method | Path | What it returns |
 | --- | --- | --- |
 | GET | `/prices/{itemId}/history` | Every stored snapshot for one item, oldest first |
-| GET | `/flips` | Top 20 items by margin % (ROI) in the latest snapshot. Only items with a buy price of at least 1,000 gp and at least 500 trades per hour on both sides |
+| GET | `/flips?sort=roi\|profit` | Top 20 flips in the latest snapshot, sorted by margin % (`roi`, the default) or by profit per 4 hours (`profit` = margin x GE buy limit). Only items with a buy price of at least 1,000 gp, a sell price above the buy price, and at least 500 trades per hour on both sides |
 | GET | `/movers` | Top 20 items by price change % over the last hour (up or down). Only items priced at least 1,000 gp with at least 500 trades per hour |
 | GET | `/actuator/health/readiness`, `/actuator/health/liveness` | Health checks used by the Kubernetes probes (readiness includes the database) |
 | GET | `/actuator/prometheus` | Metrics in Prometheus format, including the custom `getracker_prices_saved_total` counter |
@@ -49,7 +49,8 @@ Example (`4151` is the Abyssal whip):
 
 ```sh
 curl localhost:8080/prices/4151/history
-curl localhost:8080/flips
+curl localhost:8080/flips              # sorted by ROI %
+curl "localhost:8080/flips?sort=profit"  # sorted by profit per 4 hours
 ```
 
 A `/flips` entry has this shape (numbers are illustrative):
@@ -144,10 +145,15 @@ Done:
 - [x] Testcontainers integration tests for the `/flips` SQL query (`PriceRepositoryIT`, 7 tests, run by `./mvnw verify` in CI)
 - [x] Prometheus metrics through Actuator, plus a custom counter (`getracker.prices.saved`)
 - [x] GitOps with Argo CD on minikube (automated sync with prune and self-heal)
+- [x] `/flips?sort=roi|profit`: sort by ROI % in SQL, or by profit per 4 hours in memory (the buy limit comes from the cached Wiki item mapping)
 
 Next (Stage 8, features):
 
-- [ ] `/flips?sort=roi|profit`
 - [ ] More features (to be brainstormed)
+
+Later:
+
+- [ ] Automate the image SHA bump in `k8s/app.yaml` (CI commit with `yq`, or Argo CD Image Updater)
+- [ ] Optional `items` table with the buy limit, so the profit sort can run in SQL
 
 Step-by-step progress is tracked in [PROGRESS.md](PROGRESS.md).
