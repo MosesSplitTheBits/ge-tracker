@@ -26,8 +26,12 @@ public class PriceController {
         return repo.findByItemIdOrderByFetchedAtAsc(itemId);
     }
 
+
     @GetMapping("/flips")
-    public List<Flip> flips() {
+    public List<Flip> flips(@RequestParam(defaultValue = "roi") String sort) {
+        if("profit".equals(sort)){
+            return flipService.topByProfit();
+        }
         return flipService.topFlips();
     }
 
