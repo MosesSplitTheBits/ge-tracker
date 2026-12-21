@@ -13,7 +13,9 @@ I built it to learn the path from code to a running service by hand: containers,
 - **Docker** (multi-stage build) and **Docker Compose**
 - **GitHub Actions** (build + tests on every push and pull request; image pushed to GitHub Container Registry on every push to `main`)
 - **Kubernetes** on minikube
-- **JUnit 5 + Mockito** for unit tests
+- **JUnit 5 + Mockito** for unit tests, **Testcontainers** for integration tests against a real PostgreSQL
+- **Prometheus** (Micrometer + Actuator) for metrics
+- **Argo CD** for GitOps deploys to Kubernetes
 
 ## Architecture
 
@@ -40,6 +42,7 @@ OSRS Wiki API (/latest, /1h)
 | GET | `/flips` | Top 20 items by margin % (ROI) in the latest snapshot. Only items with a buy price of at least 1,000 gp and at least 500 trades per hour on both sides |
 | GET | `/movers` | Top 20 items by price change % over the last hour (up or down). Only items priced at least 1,000 gp with at least 500 trades per hour |
 | GET | `/actuator/health/readiness`, `/actuator/health/liveness` | Health checks used by the Kubernetes probes (readiness includes the database) |
+| GET | `/actuator/prometheus` | Metrics in Prometheus format, including the custom `getracker_prices_saved_total` counter |
 | GET | `/hello` | Returns `Hello!` (smoke test from stage 1) |
 
 Example (`4151` is the Abyssal whip):
@@ -86,13 +89,35 @@ kubectl port-forward service/app 8080:8080
 `k8s/postgres.yaml` has a PersistentVolumeClaim, a Deployment and a Service for the database. `k8s/app.yaml` has the app's Deployment and Service; it pulls the image from GitHub Container Registry (`ghcr.io/mosessplitthebits/ge-tracker`, tagged with a commit SHA), so there is no local build step. Apply the database first: Kubernetes has no startup order, so give Postgres a moment before the app starts (see the roadmap).
 The DB password lives in a Kubernetes Secret (db-secret), which is created by hand so it never goes into git.
 
+### Prometheus
+
+With the app running on `localhost:8080`:
+
+```sh
+docker compose up -d prometheus
+```
+
+Open `localhost:9090`. `prometheus.yml` scrapes `/actuator/prometheus` on `host.docker.internal:8080` every 15 seconds. Try the query `getracker_prices_saved_total`.
+
+### Argo CD (GitOps on minikube)
+
+```sh
+kubectl create namespace argocd
+kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+kubectl port-forward svc/argocd-server -n argocd 8443:443
+kubectl apply -f argocd/ge-tracker-app.yaml
+```
+
+The UI is on `https://localhost:8443` (user `admin`, password from `kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d`). The Application syncs `k8s/` from `main` automatically, prunes removed resources and reverts manual changes (self-heal). The `db-secret` Secret still has to be created by hand.
+
 ### Tests
 
 ```sh
-./mvnw test
+./mvnw test     # unit tests
+./mvnw verify   # unit tests + Testcontainers integration tests (*IT)
 ```
 
-The context test needs a running Postgres on `localhost:5432` (for example `docker compose up db`).
+The context test needs a running Postgres on `localhost:5432` (for example `docker compose up db`). The integration tests start their own Postgres container, so Docker must be running.
 
 ## Design choices
 
@@ -116,14 +141,11 @@ Done:
 - [x] Health probes: Spring Boot Actuator plus Kubernetes readiness (includes the database) and liveness probes, so rolling updates have zero downtime
 - [x] Tests for `FlipService` and `ItemCatalog` (12 tests in total)
 - [x] Buy limit in `/flips`, for a realistic profit per 4 hours (`buyLimit`, `profitPer4h`)
+- [x] Testcontainers integration tests for the `/flips` SQL query (`PriceRepositoryIT`, 7 tests, run by `./mvnw verify` in CI)
+- [x] Prometheus metrics through Actuator, plus a custom counter (`getracker.prices.saved`)
+- [x] GitOps with Argo CD on minikube (automated sync with prune and self-heal)
 
-Next (Stage 7):
-
-- [ ] Testcontainers integration test for the `/flips` SQL query
-- [ ] Prometheus metrics through Actuator, plus a custom metric
-- [ ] GitOps with Argo CD on minikube
-
-Later (Stage 8, features):
+Next (Stage 8, features):
 
 - [ ] `/flips?sort=roi|profit`
 - [ ] More features (to be brainstormed)
